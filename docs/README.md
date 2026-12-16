@@ -19,11 +19,13 @@ Agent 可从 [AGENTS.md](../AGENTS.md) 进入[制书流程](../skills/intoepub/S
 
 ## 独立 Skill
 
-如需在其他项目中独立使用 Skill，可按[环境说明](source-adapters.md)准备依赖，在仓库根目录构建并校验安装包。
+从 [GitHub Releases](https://github.com/taifuer/intoepub/releases/latest) 下载 `intoepub-skill-<版本>.zip` 和 `SHA256SUMS`。将两份文件放在同一目录，在该目录中运行 `sha256sum --check SHA256SUMS` 校验安装包。
+
+将压缩包内的 `intoepub/` 完整解压到 Agent 的技能目录。按[环境说明](source-adapters.md)准备依赖，在解压后的 `intoepub/` 目录中运行 `python3 -B scripts/intoepub doctor` 检查运行环境。原稿、校对记录与成书应存放在独立的工作目录。
+
+如需从源码构建，在仓库根目录运行以下命令。构建脚本先运行回归测试，再根据 [VERSION](../VERSION) 生成安装包。
 
 ```sh
 python3 scripts/build_dist.py
 (cd dist && sha256sum --check SHA256SUMS)
 ```
-
-构建脚本先运行回归测试，再根据 [VERSION](../VERSION) 生成 `dist/intoepub-skill-<版本>.zip`。将压缩包内的 `intoepub/` 完整解压到 Agent 的技能目录，在该目录中运行 `python3 -B scripts/intoepub doctor` 检查运行环境。原稿、校对记录与成书应存放在独立的工作目录。
