@@ -1,12 +1,8 @@
-# 同一条河，六种原稿
+# 转换示例
 
-[返回首页](../README.md) · [English](#english)
+[使用文档](README.md) · [English](#english)
 
-把这句话发给能访问仓库并运行程序的 Agent，就能拿到两份可以在阅读器里对比的样书。
-
-> 请按 https://github.com/taifuer/intoepub 中的 AGENTS.md 制作 `book` 和 `scan` 两份示例，把两本 EPUB 发给我。请对照两版的目录和正文，告诉我 OCR 有没有识别错字。
-
-示例中的文字和表格均为本项目原创，采用[项目许可](../LICENSE)。报告和短书各有一份文字 PDF 和一份模拟扫描 PDF，方便对照同一份原稿经不同流程转换后的结果。模拟扫描件只含图像，没有隐藏文字层，适合测试清晰印刷页的 OCR。旧书常见的歪斜、磨损和污渍需要另外验证。
+六个[原创示例](../examples/run.py)覆盖 TXT、Word 文档、文字 PDF 和模拟扫描 PDF。报告和短书各有文字版和扫描版，可用于对照提取结果。模拟扫描页仅包含清晰的印刷图像，未模拟歪斜、磨损或污渍。示例文字与表格采用 [MIT 许可证](../LICENSE)。
 
 | 示例 | 原稿 | 重点检查 |
 | --- | --- | --- |
@@ -15,10 +11,28 @@
 | `scan-report` | River Survey 模拟扫描 PDF | OCR 后的断句和分段能否与 `report` 对齐 |
 | `book` | The Last Ferry 文字 PDF | 两章目录，每章一段正文 |
 | `scan` | The Last Ferry 模拟扫描 PDF | 对照 `book` 核对章名、拼写和标点 |
-| `word` | 《渡口手记》Word DOCX | 两章一节、相邻自然段、粗斜体和表头 |
+| `word` | 《渡口手记》Word DOCX | 两章一节、相邻自然段、粗体、斜体和表头 |
+
+## TXT 段落还原
+
+《纸船》的原稿在句中换行，以空行分隔自然段。
+
+```text
+第一章 折痕
+把一张纸对折，
+沿着旧痕轻轻压平。
+
+雨停了，纸船出发。
+```
+
+转换后，“第一章 折痕”成为目录项，正文保留两个自然段。
+
+> 把一张纸对折，沿着旧痕轻轻压平。
+>
+> 雨停了，纸船出发。
 
 <a id="pdf"></a>
-## 同一份报告，两条转换路径
+## PDF 文字提取与 OCR
 
 `report` 读取 PDF 的文字层，`scan-report` 先识别纯图页面。两份原稿的第一段都在 `bend` 后折行。生成的 EPUB 应只有一个目录入口 **River Survey**，正文显示为两个自然段。
 
@@ -44,7 +58,7 @@
 
 以上为内容和结构示意，字号、字形和行宽取决于阅读器。
 
-## 给 Agent 和开发者的复现步骤
+## 生成示例
 
 在仓库根目录激活 Python 3.10 或更高版本的虚拟环境。运行全部示例需要 Poppler、Tesseract 及其英语识别数据、DejaVu Sans 和中文字体。在 Debian 或 Ubuntu 上可安装 `poppler-utils tesseract-ocr tesseract-ocr-eng fonts-dejavu-core fonts-wqy-zenhei fontconfig`。
 
@@ -55,9 +69,9 @@ python3 examples/run.py --output "$demo"
 echo "$demo"
 ```
 
-只看 Word 时，在脚本命令末尾加 `--case word`。对比短书的两个版本时，加 `--case book --case scan`。每次运行请使用新的空目录。脚本在本地生成原稿、草稿、缓存与校对页。
+使用 `--case word` 单独生成 Word 示例，或用 `--case book --case scan` 对比短书的两个版本。每次运行使用新的空目录。脚本在本地生成原稿、草稿、缓存与校对页。
 
-## 对照原稿
+## 结果复核
 
 在输出目录中找到对应示例，打开 `work/draft.epub` 和 `work/proof/index.html`。先从原页核对标题和换行，再看右侧的重排段落。打开 `config/edits.json` 可以看到合段、分段及文字更正的依据。
 
@@ -65,9 +79,9 @@ echo "$demo"
 
 ## English
 
-[English home](../README.en.md)
+[English home](README.en.md)
 
-Ask an agent with repository access to “Generate the `book` and `scan` examples from this repository, compare their chapter titles and text, and send me both EPUBs.” The report should read as [two paragraphs](#pdf). The Word example should preserve the [subsection and table](#word).
+The report should read as [two paragraphs](#pdf). The Word example should preserve the [subsection and table](#word).
 
 All text and tables are original and covered by the [project license](../LICENSE). Compare a report (`report`, `scan-report`) or a short book (`book`, `scan`) in native and image-only PDF form. The simulated scans reproduce clean printed pages. Try `word` for DOCX headings, emphasis and table headers, or `note` for Chinese plain text.
 

@@ -7,10 +7,8 @@ source/
 reports/
 config/
 assets/
-!templates/book/source/
 !templates/book/config/
 !templates/book/reports/
-!templates/book/assets/
 !tests/fixtures/assets/
 *.pdf
 *.epub

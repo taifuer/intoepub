@@ -15,7 +15,7 @@ description: 将 TXT、Word DOCX、文字 PDF、扫描 PDF 和页面图片制成
 
 ## 定位工具与准备环境
 
-以本文件所在目录为基准，解析 [scripts/intoepub](../../scripts/intoepub) 的绝对路径为 `TOOL`。工具根目录同时包含 `scripts/` 和 `requirements.txt`。源码、独立 Skill 和 Plugin 均可直接调用同一入口。无需先构建分发包、注册插件或改动安装目录。
+以本文件所在目录为基准，解析 [scripts/intoepub](../../scripts/intoepub) 的绝对路径为 `TOOL`。工具根目录同时包含 `scripts/` 和 `requirements.txt`。源码仓库和独立 Skill 共用此入口，均可从只读目录运行。
 
 运行 `python3 -B "$TOOL" doctor`，按照[输入适配指南](../../docs/source-adapters.md)只准备本次所需的依赖。优先复用可用环境，缺包时在权限范围内自行创建隔离环境并安装，再复查。使用同一 Python 解释器执行后续命令。下文的子命令均接在 `python3 -B "$TOOL"` 后。
 
@@ -37,7 +37,7 @@ description: 将 TXT、Word DOCX、文字 PDF、扫描 PDF 和页面图片制成
 
 ## 特殊来源
 
-- 复杂表格、公式、跨页注释、多版本拼合等需要单书逻辑时，使用[项目模板](../../templates/book/README.md)和[书籍模型](../../docs/book-schema.md)。在书籍项目记录 `book.json`、`assets/`、构建与审计入口和打包后调整，保持通用工具不含单书规则。
+- 复杂表格、公式、跨页注释、多版本拼合等需要单书逻辑时，使用[自定义适配器指南](../../docs/custom-adapters.md)和[书籍模型](../../docs/book-schema.md)。在书籍项目记录 `book.json`、`assets/`、构建与审计入口和打包后调整，保持通用工具不含单书规则。
 - 课件配同步讲稿时，先读[图文课件指南](../../docs/slide-books.md)。按主题分节，保留原话，区分编者注。课件图紧邻讲稿，通过 `page-list` 跳转，保留时间轴映射，来源链接放在讲末。读者前言使用 `frontmatter preface`，核实主讲人与来源，复查正文入口及课件锚点。不同清晰度版本共用正文和导航。
 
 ## 交付实际文件

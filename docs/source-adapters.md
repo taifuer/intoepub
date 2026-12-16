@@ -1,6 +1,6 @@
 # 输入适配与编辑配置
 
-普通读者可以直接把原稿交给 Agent。本页供 Agent 和需要运行命令的用户查阅。下列操作只在独立工作区生成书籍文件。
+本页说明如何配置运行环境、导入原稿并复核转换结果。书籍文件保存在独立的工作目录中。
 
 ## 环境与命令
 
@@ -14,7 +14,7 @@ python3 -m pip install -r requirements.txt
 python3 -B scripts/intoepub doctor
 ```
 
-按当前任务检查依赖。TXT 与简单 DOCX 只需 Python 3.10+、Pillow 和合适的封面字体或现成封面。PDF 另需 Poppler 的 `pdftohtml` 和 `pdftoppm`。扫描页还需 Tesseract 和相应语言数据。`doctor` 显示可用命令和语言。示例生成、浏览器验收和插件安装都有各自的用途，普通文档转换无需提前准备这些工具。
+按当前任务检查依赖。TXT 与简单 DOCX 只需 Python 3.10+、Pillow 和合适的封面字体或现成封面。PDF 另需 Poppler 的 `pdftohtml` 和 `pdftoppm`。扫描页还需 Tesseract 和相应语言数据。`doctor` 显示可用命令和语言。
 
 生成候选书时，工具依次查找 `--epubcheck-jar`、`EPUBCHECK_JAR`、工具根目录 `.tools/epubcheck/epubcheck.jar` 和用户缓存 `~/.cache/intoepub/epubcheck/epubcheck.jar`。如果没有指定或找到 JAR，会尝试运行系统中的 `epubcheck` 命令。用户缓存目录遵守 `XDG_CACHE_HOME`。使用 JAR 时需保留完整发行目录及其依赖。
 
@@ -44,7 +44,7 @@ python3 TOOL inspect my-book/work/draft.epub
 
 ## 可维护边界
 
-修改 `config/project.json` 中的元数据、文体和工具设置，以及 `config/edits.json`；`build` 重建 `sources.json`、`acceptance.json`、`book.json` 与报告，不应把自定义内容直接写进这些生成文件。高级模板允许自行维护验收配置和书级脚本。
+修改 `config/project.json` 中的元数据、文体和工具设置，以及 `config/edits.json`；`build` 重建 `sources.json`、`acceptance.json`、`book.json` 与报告，不应把自定义内容直接写进这些生成文件。使用[自定义适配器](custom-adapters.md)时可自行维护验收配置和书级脚本。
 
 `project.json` 可填写 `description`、`publisher`、`date`、`rights`、`subjects`，不填未经核实的信息；`css` 用于必要的文体样式，仍须通过审计与实际阅读。`target_reader` 是实际验收目标标识，默认 `standard-epub`；`release_level` 为 `reading`，可改为规范中的其他等级。换封面后必须核对图片并更新 `cover_sha256`。
 
