@@ -1,0 +1,4 @@
+interface:
+  display_name: "IntoEPUB"
+  short_description: "Refine PDFs, scans, DOCX and text into readable EPUB books"
+  default_prompt: "Use $intoepub to turn this source into a readable EPUB with traceable corrections and validation."

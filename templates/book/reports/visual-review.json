@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "book_id": "replace-me",
+  "status": "pending",
+  "release_level": "draft",
+  "artifact_sha256": "",
+  "viewport_matrix": [
+    {
+      "width_css_px": 320,
+      "font_scale_percent": 80,
+      "theme": "light",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "width_css_px": 430,
+      "font_scale_percent": 100,
+      "theme": "light",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "width_css_px": 430,
+      "font_scale_percent": 160,
+      "theme": "dark",
+      "status": "pending",
+      "evidence": []
+    }
+  ],
+  "coverage": {
+    "title_and_colophon": "pending",
+    "navigation": "pending",
+    "every_chapter_first_and_last_screen": "pending",
+    "every_distinct_layout": "pending",
+    "all_images": "pending",
+    "all_complex_tables": "pending",
+    "longest_heading_paragraph_and_footnote": "pending",
+    "footnote_round_trips": "pending",
+    "mixed_language_and_special_characters": "pending"
+  },
+  "reader_tests": [
+    {
+      "reader": "微信读书",
+      "platform": "",
+      "import": "pending",
+      "cover_and_metadata": "pending",
+      "toc_navigation": "pending",
+      "search_and_copy": "pending",
+      "footnote_round_trip": "pending",
+      "image_zoom": "pending",
+      "theme_and_font_resize": "pending",
+      "evidence": []
+    },
+    {
+      "reader": "另一款标准 EPUB 阅读器",
+      "platform": "",
+      "import": "pending",
+      "cover_and_metadata": "pending",
+      "toc_navigation": "pending",
+      "search_and_copy": "pending",
+      "footnote_round_trip": "pending",
+      "image_zoom": "pending",
+      "theme_and_font_resize": "pending",
+      "evidence": []
+    }
+  ],
+  "issues": [],
+  "full_source_proofread": {
+    "required_for_precision_ocr": true,
+    "completed": false,
+    "reviewed_pages": "",
+    "reviewer": "",
+    "completed_at": "",
+    "evidence": []
+  },
+  "high_risk_second_pass": {
+    "required_for_gold": true,
+    "completed": false,
+    "reviewer": "",
+    "completed_at": "",
+    "evidence": []
+  },
+  "reviewer": "",
+  "reviewed_at": ""
+}

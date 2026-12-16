@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "book_id": "replace-me",
+  "source_mode": "native-text",
+  "sources": [
+    {
+      "id": "primary",
+      "path": "source/replace-me.pdf",
+      "sha256": "",
+      "media_type": "application/pdf",
+      "role": "text_authority",
+      "edition": "",
+      "publisher": "",
+      "publication_date": "",
+      "physical_pages": null,
+      "text_layer": "native-unicode",
+      "fixed_revision": "",
+      "excluded_artifacts": [],
+      "notes": "填写正文权威底本及其版本判断"
+    }
+  ],
+  "authority": {
+    "text": "primary",
+    "structure": "primary",
+    "images": [
+      "primary"
+    ],
+    "metadata": [
+      "primary"
+    ]
+  },
+  "page_disposition": {
+    "retained": [
+      {
+        "source_id": "primary",
+        "pages": "all",
+        "purpose": "正文、结构与原书有效前后文"
+      }
+    ],
+    "replaced": [],
+    "excluded": []
+  },
+  "resource_limits": {
+    "max_cpu_fraction": 0.5,
+    "max_logical_cpus": null,
+    "ocr_resume_existing_pages": true
+  },
+  "status": "pending"
+}

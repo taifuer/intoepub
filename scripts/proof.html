@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>IntoEPUB · 原稿校对</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#242f2d;--paper:#fffefa;--accent:#016654;--muted:#526761;--line:#d8dfdb;--warm:#faebc7}
+body{margin:0;background:#edf1ed;color:var(--ink);font:15px/1.65 system-ui,sans-serif}
+header,nav,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem}
+header,nav{padding:.72rem 2vw;background:var(--paper);border-bottom:1px solid var(--line)}
+header b{color:var(--accent);letter-spacing:.025em}header strong{font:600 1.18rem/1.5 serif;overflow-wrap:anywhere}
+small,code,label{font-size:.8rem;color:var(--muted)}header small{margin-left:auto}
+button,select,input{font:inherit;border:1px solid #bccbc5;border-radius:6px;background:var(--paper);padding:.23em .65em;color:inherit}
+button,select,[data-ids]{cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}button.primary{background:var(--accent);color:white;border:1px solid var(--accent)}
+#export{margin-left:auto}#pages{max-width:94vw}
+main{display:grid;grid-template-columns:1fr 1fr;gap:1.1vw;padding:1vw;height:calc(100dvh - 124px)}
+section{overflow:auto;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+h2{position:sticky;top:0;z-index:2;margin:0;background:#f7faf7;padding:.65rem 1rem;font-size:.96rem;border-bottom:1px solid var(--line)}
+#scan{position:relative}#scan img{display:block;width:100%}#scan .box{position:absolute;background:transparent;border:0;padding:0;border-radius:0}
+#scan .box:hover,#scan .box.active{background:#edb33540;outline:2px solid #b9760a}
+#scan .box.flag{border-bottom:2px solid #cb7209}
+#original,#proof{padding:.85rem 1rem}#original:empty{display:none}
+.line,article{padding:.45rem .75rem;border-radius:6px;overflow-wrap:anywhere;scroll-margin:4rem}
+.line{white-space:pre-wrap;font:1.05rem/1.7 monospace}.line small{display:block}
+.removed{text-decoration:line-through;color:var(--muted)}.line.flag{border-left:3px solid #bd730b}
+article p{margin:.25em 0;font:1.16rem/1.85 serif;white-space:pre-wrap}
+article.interview,article.quotation{margin:.5rem 0;border-left:3px solid #627972;padding-left:1em}
+article.interview p{text-indent:2em;font-size:1.08rem}article.stage p{font-size:1rem}
+article.bibliography p{padding-left:1.6em;text-indent:-1.6em}article.attribution p{text-align:right}
+article.verse p{margin:0}article.stanza{margin-top:1.2em}
+article.title p{font-weight:bold;font-size:1.35rem}.line:hover,article:hover{background:#edf5ee}
+.active,.line.active:hover,article.active:hover{background:var(--warm)}
+#findings:not(:empty){margin:1rem;padding:.8rem;background:#fff3d9;border-radius:6px}
+.check{padding:.4rem;overflow-wrap:anywhere}.check .bar{margin:.3rem 0}.check input{flex:1;min-width:9em;max-width:100%}
+#message{color:#9a4409}a{color:var(--accent)}
+@media(max-width:760px){header small{margin:0}main{height:auto;grid-template-columns:1fr;padding:10px;gap:10px}section{max-height:55vh}#export{margin-left:0}}
+</style>
+<header><b>IntoEPUB</b><strong id="title"></strong><small id="summary"></small></header>
+<nav><button id="prev">上一页</button><select id="pages" aria-label="选择页面"></select><button id="next">下一页</button>
+<button id="risk">下个疑点</button><span id="message" role="status"></span><button id="export" class="primary">导出复核记录</button></nav>
+<main><section id="left"><h2>底本 · 原始行与排除项</h2><div id="scan"></div><div id="original"></div></section>
+<section id="right"><h2>重排段落 · 点击对照来源</h2><div id="findings"></div><div id="proof"></div></section></main>
+<script id="data" type="application/json">PROOF_DATA</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {title,plan,views,blocks}=JSON.parse($('data').textContent);
+const pageIndex=new Map(views.map((v,i)=>[v.number,i]));
+const labels={'low-confidence':'OCR 低置信度','suspect-symbol':'可疑符号','doubled-punctuation':'重复标点','repeated-phrase':'重复词组',
+  'duplicate-paragraph':'相邻段落重复','suspect-year':'可疑年份',interview:'访谈',quotation:'引文',
+  verse:'诗行',stage:'舞台说明',speech:'台词',bibliography:'文献',attribution:'署名',p:'正文',body:'正文',figure:'图表',
+  'chapter-title':'章标题',h2:'二级标题',h3:'三级标题',h4:'四级标题',h5:'五级标题',h6:'六级标题',aside:'旁注',table:'表格',ul:'列表',ol:'列表'};
+const decisions=new Map(plan.findings.filter(f=>f.decision).map(f=>[f.fingerprint,f.decision]));
+let index=0;
+function add(parent,tag,text,cls=''){
+  const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
+}
+function bind(el,ids,source){
+  el.dataset.ids=ids.join(' ');
+  el.onclick=()=>{
+    const wanted=new Set(ids);let first=null;
+    document.querySelectorAll('[data-ids]').forEach(node=>{
+      const matched=node.dataset.ids.split(' ').some(id=>wanted.has(id));
+      node.classList.toggle('active',matched);
+      if(matched&&!first&&node.closest(source?'#proof':'#left'))first=node;
+    });
+    if(first)first.scrollIntoView({block:'center'});
+  };
+}
+function pageName(n){
+  return plan.unit==='page'?'第 '+n+' 页':'第 '+((n-1)*plan.txt_lines+1)+'–'+(n*plan.txt_lines)+(plan.unit==='docx-blocks'?' 块':' 行');
+}
+function summary(){
+  $('summary').textContent=views.length+' 组对照 · 随机 '+plan.random.length+' 组 · 记录 '+decisions.size+' / '+plan.findings.length+' · 失效 '+plan.stale_decisions.length;
+}
+function finding(item){
+  const row=add($('findings'),'div','','check');
+  const loc=add(row,'button',(labels[item.rule]||item.rule)+' · '+item.ids.join(' / '));
+  bind(loc,item.ids,false);
+  add(row,'div',item.context);
+  const bar=add(row,'div','','bar'),select=add(bar,'select',''),input=add(bar,'input','');
+  select.setAttribute('aria-label','复核结论');input.placeholder='原页位置与核对依据';input.setAttribute('aria-label','核对依据');
+  for(const [val,name] of [['','待核对'],['as-printed','原文如此'],['needs-edit','需校订']])add(select,'option',name).value=val;
+  const key=item.fingerprint,old=decisions.get(key);
+  select.value=old?.status||'';input.value=old?.evidence||'';
+  const update=()=>{
+    if(select.value||input.value.trim())decisions.set(key,{fingerprint:key,status:select.value,evidence:input.value.trim()});
+    else decisions.delete(key);
+    summary();$('message').textContent='';
+  };
+  select.onchange=input.oninput=update;
+}
+function show(i){
+  index=i;const v=views[i];$('pages').selectedIndex=i;$('prev').disabled=i===0;$('next').disabled=i===views.length-1;
+  for(const id of ['scan','original','proof','findings'])$(id).replaceChildren();
+  const flagged=new Set(v.findings.flatMap(f=>f.ids));
+  if(v.image){const img=add($('scan'),'img','');img.alt=pageName(v.number);img.src=v.image;}
+  for(const row of v.lines){
+    const flag=flagged.has(row.id)?' flag':'';
+    if(v.image&&row.bbox){
+      const [x,y,r,b]=row.bbox,[w,h]=v.size,box=add($('scan'),'button','','box'+flag);
+      box.title=row.id;box.setAttribute('aria-label',row.id);
+      Object.assign(box.style,{left:x/w*100+'%',top:y/h*100+'%',width:(r-x)/w*100+'%',height:(b-y)/h*100+'%'});
+      bind(box,[row.id],true);
+    }
+    const line=add($('original'),'div','','line'+flag);bind(line,[row.id],true);
+    add(line,'small',row.id+(row.region?' · 裁图':'')+(row.excluded?' · 已排除，'+row.excluded:''));
+    add(line,'span',row.text,row.excluded?'removed':'');
+    if(row.correction)add(line,'div','改为 '+row.correction);
+  }
+  v.findings.forEach(finding);
+  for(const blockIndex of v.blocks){
+    const b=blocks[blockIndex];
+    const a=add($('proof'),'article','',b.role+(/^h[1-6]$/.test(b.tag)?' title':''));
+    bind(a,b.ids,false);
+    add(a,'small',[b.chapter,labels[b.role]||b.role,b.ids.join(' · ')].join(' ／ '));
+    add(a,'p',b.text||b.alt||'');
+    if(b.pages.length>1)for(const n of b.pages){
+      const target=pageIndex.get(n);
+      const btn=add(a,'button',pageName(n));btn.disabled=target===undefined||target===i;
+      btn.onclick=event=>{event.stopPropagation();show(target)};
+    }
+  }
+  if(!v.blocks.length)add($('proof'),'p','该页没有保留的正文，请核对空白页和排除原因。');
+  $('left').scrollTop=$('right').scrollTop=0;
+}
+$('title').textContent=title;
+for(const v of views)add($('pages'),'option',pageName(v.number)+(v.findings.length?' · 疑点 '+v.findings.length:'')+(plan.cross_page.includes(v.number)?' · 跨页':''));
+$('pages').onchange=()=>show($('pages').selectedIndex);
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+$('risk').disabled=!views.some(v=>v.findings.length);
+$('risk').onclick=()=>{for(let n=1;n<=views.length;n++){const i=(index+n)%views.length;if(views[i].findings.length){show(i);break;}}};
+$('export').onclick=()=>{
+  const rows=[...plan.other_decisions,...decisions.values()];
+  if(rows.some(d=>!d.status||!d.evidence)){$('message').textContent='请补齐已填写的结论和依据';return;}
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({source_sha256:plan.source_sha256,decisions:rows},null,2)],{type:'application/json'}));
+  link.download='proof-decisions.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+show(0);summary();
+</script></html>

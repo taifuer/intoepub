@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "book_id": "replace-me",
+  "book": "work/book.json",
+  "assets": "assets",
+  "candidate": "work/release-candidate.epub",
+  "output": "dist/replace-me.epub",
+  "report": "reports/acceptance.json",
+  "release_level": "draft",
+  "metadata": {
+    "title": "待填写",
+    "creators": [
+      "待填写"
+    ],
+    "language": "zh-CN",
+    "identifier": "",
+    "publisher": "",
+    "date": "",
+    "source": "",
+    "rights": "",
+    "description": ""
+  },
+  "requirements": {
+    "require_accessibility_metadata": true,
+    "require_raster_cover": true
+  },
+  "expected": {
+    "chapter_ids": null,
+    "counts": {
+      "chapter_documents": null,
+      "bodymatter_documents": null,
+      "nav_items": null,
+      "pagebreaks": null,
+      "footnotes": null,
+      "noterefs": null,
+      "images": null,
+      "cover_images": 1,
+      "headings": null,
+      "paragraphs": null
+    },
+    "required_phrases": [],
+    "forbidden_phrases": [],
+    "allowed_forbidden_phrases": []
+  },
+  "content_audit": {
+    "report": "reports/content-audit.json",
+    "required": true
+  },
+  "visual_review": {
+    "report": "reports/visual-review.json",
+    "required": true
+  },
+  "quality_evidence": {
+    "source_to_transcript": {
+      "method": "normalized-exact",
+      "source_units_expected": null,
+      "source_units_processed": null,
+      "source_nonwhitespace_characters": null,
+      "approved_nonwhitespace_characters": null,
+      "unexplained_missing_characters": null,
+      "unexplained_extra_characters": null,
+      "unresolved_review_items": null,
+      "full_page_proofread": false,
+      "evidence": []
+    },
+    "footnote_scope": "preserve-source",
+    "allow_display_number_reuse_across_scopes": true,
+    "retained_images_reviewed": false,
+    "css_exceptions": [
+      {
+        "selector": ".visually-hidden",
+        "reason": "屏幕阅读器辅助文本的标准隐藏方式，不参与正文布局"
+      }
+    ],
+    "exceptions": []
+  }
+}

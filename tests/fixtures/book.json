@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "metadata": {
+    "title": "EPUB 打包测试样书",
+    "creator": "测试作者",
+    "language": "zh-CN",
+    "identifier": "urn:uuid:8fbd9150-511c-50e7-a0b8-4255c0d05489",
+    "publisher": "测试出版社",
+    "date": "2026-08-23",
+    "modified": "2026-08-23T00:00:00Z",
+    "description": "用于验证 EPUB 3 打包器的最小样书。",
+    "rights": "仅供自动化测试。"
+  },
+  "cover": {
+    "src": "assets/cover.svg",
+    "alt": "EPUB 打包测试样书封面"
+  },
+  "chapters": [
+    {
+      "id": "frontmatter",
+      "title": "版权说明",
+      "nav_title": "版权说明",
+      "kind": "frontmatter",
+      "blocks": [
+        {"type": "pagebreak", "page": "i", "label": "i", "id": "page-i"},
+        {"type": "paragraph", "class": "no-indent", "text": "这是前置内容。"},
+        {"type": "raw_html", "html": "<blockquote><p>这是受控 XHTML 片段。</p></blockquote>"}
+      ]
+    },
+    {
+      "id": "chapter-one",
+      "title": "第一章 测试章",
+      "nav_title": "第一章 测试章",
+      "language": "en",
+      "kind": "bodymatter chapter",
+      "nav_children": [
+        {"title": "第一节", "id": "section-1"}
+      ],
+      "blocks": [
+        {"type": "pagebreak", "page": 1, "label": "1", "id": "page-1"},
+        {"type": "heading", "level": 1, "text": "第一章 测试章", "id": "chapter-one-title"},
+        {"type": "heading", "level": 2, "text": "第一节", "id": "section-1"},
+        {
+          "type": "paragraph",
+          "html": "正文含一个脚注<a epub:type=\"noteref\" role=\"doc-noteref\" id=\"fnref-1\" href=\"#fn-1\">①</a>，并跨越<span epub:type=\"pagebreak\" role=\"doc-pagebreak\" id=\"page-2\" aria-label=\"2\" title=\"2\"></span>原书下一页继续排版。"
+        },
+        {
+          "type": "image",
+          "src": "assets/diagram.svg",
+          "alt": "测试示意图",
+          "caption": "图 1：测试示意图"
+        },
+        {
+          "type": "footnotes",
+          "notes": [
+            {"id": "fn-1", "marker": "①", "text": "这是一条脚注。", "ref_ids": ["fnref-1"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

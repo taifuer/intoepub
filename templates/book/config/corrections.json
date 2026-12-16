@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "book_id": "replace-me",
+  "policy": {
+    "preserve_authorial_language": true,
+    "silent_modernization_allowed": false,
+    "require_source_location": true,
+    "require_evidence": true,
+    "require_exact_assertion_for_automatic_changes": true
+  },
+  "entries": [],
+  "unresolved": [],
+  "allowed_kinds": [
+    "ocr-error",
+    "encoding-error",
+    "extraction-order",
+    "duplicate-glyph",
+    "missing-glyph",
+    "cross-page-flow",
+    "heading-structure",
+    "footnote-linkage",
+    "source-toc-error",
+    "asset-orientation",
+    "third-party-removal",
+    "other"
+  ],
+  "entry_example": {
+    "id": "corr-0001",
+    "kind": "ocr-error",
+    "source_id": "primary",
+    "source_page": 1,
+    "source_block_id": "p001-b001",
+    "location": "chapter-id#paragraph-id",
+    "original": "原提取文字",
+    "replacement": "校订文字",
+    "evidence": [
+      "原页图",
+      "辅助版本或第二识别源"
+    ],
+    "rationale": "说明为什么这是可证明的提取、识别或排版错误",
+    "assertion": {
+      "match_type": "exact-text",
+      "source_sha256": ""
+    },
+    "reviewer": "",
+    "reviewed_at": "",
+    "status": "example-only"
+  },
+  "status": "pending"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "intoepub",
+  "version": "0.5.0",
+  "description": "Turn the page. Into EPUB. Convert PDFs, scans, Word documents and plain text into reflowable books.",
+  "author": {
+    "name": "taifu"
+  },
+  "repository": "https://github.com/taifuer/intoepub",
+  "keywords": [
+    "epub",
+    "pdf",
+    "ocr",
+    "typography",
+    "docx"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "IntoEPUB",
+    "shortDescription": "Convert and refine readable EPUB books",
+    "developerName": "taifu",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Turn this document into a readable EPUB and show me what still needs review."
+    ],
+    "longDescription": "Convert text, DOCX, PDFs and scanned pages into reflowable EPUB books with source-linked corrections, raster covers, typography guidance and review-gated releases."
+  }
+}
