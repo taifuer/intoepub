@@ -53,6 +53,22 @@ class ConversionTests(unittest.TestCase):
         with Image.open(io.BytesIO(png)) as image:
             self.assertEqual(image.format, 'PNG'); self.assertEqual(image.size, (1200, 1800))
 
+    def test_unsigned_document_can_be_a_candidate_but_still_needs_reader_review(self):
+        source = self.root / 'report.txt'
+        source.write_text('Chapter 1\nNo byline.', encoding='utf-8')
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cli.main(['init', str(source), '--project', str(self.project),
+                                       '--title', 'Report', '--language', 'en']), 0)
+        cli.build(self.project)
+        args = argparse.Namespace(book_dir=self.project, acceptance=None, sources=None,
+                                  mode='candidate', epubcheck_jar=None, report=None)
+        with mock.patch.object(release_book, '_epubcheck_gate', return_value=release_book._gate('pass', 'fixture')):
+            report, code = release_book.release(args)
+        self.assertEqual(code, 0, report)
+        self.assertEqual(report['gates']['metadata']['actual']['creators'], [])
+        self.assertEqual(report['gates']['visual_review']['status'], 'incomplete')
+        self.assertFalse(list((self.project/'dist').glob('*.epub')))
+
     def test_ocr_jobs_respect_process_affinity(self):
         with mock.patch('scripts.source_adapters.os.sched_getaffinity', create=True, return_value={2}):
             self.assertEqual(cli.available_cpus(), 1)

@@ -193,6 +193,15 @@ class AuditBookTests(unittest.TestCase):
         self.assertEqual(fake_result.returncode, 2)
         self.assertIn("cover-signature", self.error_codes(fake_report))
 
+    def test_unsigned_book_must_not_hide_an_existing_byline(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            book, assets, payload = self.prepare(directory)
+            payload["metadata"]["creators"] = []
+            self.write_json(book, payload)
+            result, report = self.run_audit(book, assets)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("conflicting-creator", self.error_codes(report))
+
     def test_metadata_unicode_assets_and_alt_text_are_audited(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             book, assets, payload = self.prepare(directory)

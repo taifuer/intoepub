@@ -131,6 +131,21 @@ class ReleaseBookTests(unittest.TestCase):
             report=None,
         )
 
+    def test_unsigned_sources_require_an_explicit_empty_list_and_an_exact_match(self):
+        actual = {'title': 'Report', 'language': 'en', 'creators': [],
+                  'meta_properties': {'rendition:layout': ['reflowable']}}
+        expectation = {'title': 'Report', 'language': 'en', 'creators': []}
+
+        def status(metadata, observed=actual):
+            return release_book._metadata_gate(observed, {'metadata': metadata})['status']
+
+        self.assertEqual(status(expectation), 'pass')
+        self.assertEqual(status(expectation, dict(actual, creators=['Invented'])), 'fail')
+        self.assertEqual(status({'title': 'Report', 'language': 'en'}), 'fail')
+        for names in (['Author'], [''], ['   '], [None], None, 'Author'):
+            with self.subTest(names=names):
+                self.assertEqual(status(dict(expectation, creators=names)), 'fail')
+
     def test_candidate_then_exact_reviewed_release(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             project = self.make_project(Path(directory))

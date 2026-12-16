@@ -205,7 +205,7 @@ def _book_model_gate(
         return _gate("fail", f"common book auditor is missing: {AUDIT_BOOK}"), None
     payload, diagnostic, code = _run_json(
         [
-            sys.executable,
+            sys.executable, "-B",
             str(AUDIT_BOOK),
             "--book",
             str(book_path),
@@ -271,7 +271,7 @@ def _book_model_gate(
 
 
 def _builtin_audit_gate(book_dir: Path, epub: Path | None = None) -> dict[str, Any]:
-    command = [sys.executable, str(ROOT / "scripts/intoepub"), "audit", "--project", str(book_dir)]
+    command = [sys.executable, "-B", str(ROOT / "scripts/intoepub"), "audit", "--project", str(book_dir)]
     if epub is not None:
         command.extend(["--epub", str(epub)])
     result, diagnostic, code = _run_json(command, book_dir)
@@ -503,7 +503,7 @@ def _package_gate(
     candidate.parent.mkdir(parents=True, exist_ok=True)
     build_report, build_diagnostic, build_code = _run_json(
         [
-            sys.executable,
+            sys.executable, "-B",
             str(PACKAGE_EPUB),
             "--book",
             str(book_path),
@@ -521,7 +521,7 @@ def _package_gate(
             diagnostic=build_diagnostic[-8000:],
         ), None
     validation, diagnostic, code = _run_json(
-        [sys.executable, str(PACKAGE_EPUB), "--validate", str(candidate)],
+        [sys.executable, "-B", str(PACKAGE_EPUB), "--validate", str(candidate)],
         book_dir,
     )
     if code or not validation:
@@ -767,13 +767,15 @@ def _metadata_gate(actual: dict[str, Any], acceptance: dict[str, Any]) -> dict[s
             errors.append(f"expected metadata.{key} is required")
         elif actual.get(key) != wanted:
             errors.append(f"metadata {key!r}: expected {wanted!r}, got {actual.get(key)!r}")
-    wanted_creators = [str(value).strip() for value in expected.get("creators", [])]
-    if not wanted_creators:
-        errors.append("expected metadata.creators must be a non-empty array")
-    elif actual.get("creators") != wanted_creators:
-        errors.append(
-            f"metadata creators: expected {wanted_creators!r}, got {actual.get('creators')!r}"
-        )
+    creators = expected.get("creators")
+    if not isinstance(creators, list) or any(not isinstance(name, str) or not name.strip() for name in creators):
+        errors.append("expected metadata.creators must list verified names or be [] for an unsigned source")
+    else:
+        wanted_creators = [name.strip() for name in creators]
+        if actual.get("creators") != wanted_creators:
+            errors.append(
+                f"metadata creators: expected {wanted_creators!r}, got {actual.get('creators')!r}"
+            )
     for key in ("identifier", "publisher", "date", "source", "rights", "description"):
         if key in expected and actual.get(key) != str(expected[key]).strip():
             errors.append(

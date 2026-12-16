@@ -39,11 +39,12 @@ def cover_png(title, author, font_path=None):
     for line in lines:
         draw.text((600, y), line, font=font, anchor='mt', fill='#25231e')
         y += size * 1.5
-    for size in range(46, 15, -1):
-        small = ImageFont.truetype(str(font_path), size)
-        if draw.textlength(author, font=small) <= 960:
-            break
-    draw.text((600, 1370), author, font=small, anchor='mt', fill='#595448')
+    if author:
+        for size in range(46, 15, -1):
+            small = ImageFont.truetype(str(font_path), size)
+            if draw.textlength(author, font=small) <= 960:
+                break
+        draw.text((600, 1370), author, font=small, anchor='mt', fill='#595448')
     stream = BytesIO()
     canvas.save(stream, format='PNG', optimize=False)
     return stream.getvalue()

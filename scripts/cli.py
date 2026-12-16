@@ -73,6 +73,10 @@ def init_project(args):
         raise ValueError('--jobs must be between 1 and the available logical CPU count')
     if not 72 <= args.dpi <= 600:
         raise ValueError('--dpi must be between 72 and 600')
+    title = args.title.strip()
+    if not title:
+        raise ValueError('Title cannot be empty')
+    author = args.author.strip()
     from PIL import Image
     cover_data = None
     if args.cover:
@@ -82,7 +86,7 @@ def init_project(args):
             image.verify()
         cover_data = args.cover.read_bytes()
     else:
-        cover_data = cover_png(args.title, args.author, args.font)
+        cover_data = cover_png(title, author, args.font)
     for folder in ('source', 'config', 'assets', 'work', 'reports', 'dist'):
         (project / folder).mkdir(parents=True, exist_ok=True)
     destination = project / 'source' / ('input' + source.suffix.lower())
@@ -90,7 +94,7 @@ def init_project(args):
     cover = 'cover' + (args.cover.suffix.lower() if args.cover else '.png')
     (project / 'assets' / cover).write_bytes(cover_data)
     book_id = re.sub('[^a-z0-9-]+', '-', project.name.lower()).strip('-') or 'book'
-    cfg = {'schema_version': 1, 'book_id': book_id, 'title': args.title, 'author': args.author,
+    cfg = {'schema_version': 1, 'book_id': book_id, 'title': title, 'author': author,
            'language': args.language, 'description': args.description, 'source': str(destination.relative_to(project)),
            'source_name': source.name, 'source_sha256': digest(destination), 'encoding': args.encoding,
            'mode': args.mode, 'ocr_language': args.ocr_language, 'dpi': args.dpi, 'jobs': args.jobs,
@@ -110,9 +114,11 @@ def init_project(args):
               'high_risk_second_pass': {'completed': False}, 'reviewer': '', 'reviewed_at': ''}
     save(project / 'reports/visual-review.json', visual)
     (project / 'README.md').write_text(
-        '# ' + args.title + '\n\nEdit config/edits.json and rebuild with the installed intoepub skill.\n'
-        'Draft: work/draft.epub; candidate: work/candidate.epub; reviewed release: dist/' + book_id + '.epub.\n'
-        'Review reports/review-queue.json and the source pages. Never mark unperformed checks as pass.\n', encoding='utf-8')
+        f'# {title}\n\n'
+        '把此目录交给使用 IntoEPUB 的 Agent 即可继续校订。保留原稿和 `config/edits.json` 中的编辑记录。\n\n'
+        '检查 `reports/review-queue.json` 和 `reports/content-audit.json` 后再判断交付状态。\n\n'
+        '- 草稿 `work/draft.epub`\n- 候选书 `work/candidate.epub`\n'
+        f'- 验收通过后生成 `dist/{book_id}.epub`\n', encoding='utf-8')
     return {'status': 'initialized', 'project': str(project)}
 
 
@@ -234,7 +240,8 @@ def assemble(project):
         # Missing alternatives and damaged Unicode require actual repairs, not acknowledgement.
         if not item['id'].startswith(('alt-', 'unicode-')) and decision.get('fingerprint') == item['fingerprint'] and decision.get('status') == 'accepted' and decision.get('evidence'):
             item.update(status='resolved', evidence=decision['evidence'])
-    metadata = {'title': cfg['title'], 'creators': [cfg['author']], 'language': cfg['language'],
+    author = cfg['author'].strip()
+    metadata = {'title': cfg['title'], 'creators': [author] if author else [], 'language': cfg['language'],
                 'identifier': 'urn:uuid:' + str(uuid.uuid5(uuid.NAMESPACE_URL, cfg['source_sha256'] + cfg['title'])),
                 'modified': cfg['modified'], 'source': cfg['source_name'], 'access_modes': ['textual', 'visual'],
                 'access_modes_sufficient': ['textual,visual'] if any(u['kind']=='image' for u in units) else ['textual'],
@@ -299,7 +306,9 @@ def assemble(project):
             block.pop('_line_left', None)
     if not chapters:
         raise ValueError('No content remains after exclusions')
-    model = {'schema_version': 1, 'metadata': metadata, 'cover': {'src': cfg['cover'], 'alt': cfg['title'] + ' — ' + cfg['author']}, 'chapters': chapters, 'css': stylesheet(cfg)}
+    cover_alt = cfg['title'] + (' — ' + author if author else '')
+    model = {'schema_version': 1, 'metadata': metadata, 'cover': {'src': cfg['cover'], 'alt': cover_alt},
+             'chapters': chapters, 'css': stylesheet(cfg)}
     return model, units, removals, issues, raw
 
 
@@ -426,7 +435,9 @@ def main(argv=None):
     layout.add_argument('--output', required=True, type=Path)
     layout.add_argument('--link-limit', type=int, default=12, help='Clicks per link type, 0 for all')
     p = commands.add_parser('init'); p.add_argument('input', type=Path); p.add_argument('--project', type=Path, required=True)
-    p.add_argument('--title', required=True); p.add_argument('--author', required=True); p.add_argument('--language', default='zh-CN')
+    p.add_argument('--title', required=True)
+    p.add_argument('--author', default='', help='Verified byline. Omit for unsigned documents.')
+    p.add_argument('--language', default='zh-CN')
     p.add_argument('--description', default=''); p.add_argument('--encoding'); p.add_argument('--mode', choices=('auto','native','ocr'), default='auto')
     p.add_argument('--ocr-language', default='chi_sim+eng'); p.add_argument('--dpi', type=int, default=200)
     p.add_argument('--jobs', type=int, default=1); p.add_argument('--cover', type=Path); p.add_argument('--font')

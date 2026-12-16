@@ -2,61 +2,53 @@
 
 **Turn the page. Into EPUB.**
 
-[English](README.en.md) · [原创示例](examples/README.md) · [制作规范](docs/制作说明.md) · [Skill 和 Plugin](docs/distribution.md)
+[English](README.en.md) · [六个转换示例](examples/README.md) · [制作规范](docs/制作说明.md)
 
-IntoEPUB 将 PDF、扫描件、Word 文档和纯文本整理成适合手机和电子阅读器的可重排 EPUB 3 电子书。遇到疑似错字、段落断开或章节划分有误时，可以对照原稿核查，记录修改后重新生成。
+把 PDF、扫描件、Word 文档或纯文本交给 AI Agent，拿到一本能调字号、按章节跳转的 EPUB 电子书。
 
-## 先做一本小书
+## 把这句话和原稿一起发给 Agent
 
-需要 Python 3.10 及以上版本。以下命令在仓库根目录的 POSIX 兼容终端中运行。工具默认用系统字体生成封面。中文封面需要可用的中文字体，也可用 `--font` 指定字体文件或用 `--cover` 提供 JPG、PNG 封面。
+> 请用 https://github.com/taifuer/intoepub 把附件制成 EPUB。按仓库里的 AGENTS.md 操作，保留原书名和署名，整理封面、目录和段落，核对文字后直接把 EPUB 发给我。
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 scripts/intoepub doctor
-demo=$(mktemp -d)
-python3 examples/run.py --case note --output "$demo"
-echo "$demo"
+如果 Agent 已经打开这个仓库，只需说 **“把这份文档做成 EPUB。”** 有偏好时再补一句，比如“我用微信读书，访谈和正文请分开排”或“这是扫描件，请重点核对人名、年份和脚注”。
+
+Agent 需要能读取原稿和仓库、运行本地程序并交付文件。私有仓库需要相应的访问权限。具备这些条件时，你无需安装 Skill、Plugin 或手动运行命令。
+
+## 成书后有什么变化
+
+《纸船》的原稿把一句话折成了两行，空行后才是下一段。
+
+```text
+第一章 折痕
+把一张纸对折，
+沿着旧痕轻轻压平。
+
+雨停了，纸船出发。
 ```
 
-在命令输出的目录中，用阅读器打开 `note/work/draft.epub`，再用浏览器打开 `note/work/proof/index.html`。核对《纸船》的章名和两段正文，看看原稿前两行怎样合成一句话。
+转换后，**第一章 折痕** 成为目录入口。正文保留两段，行宽由阅读器决定。
 
-还可以运行[全部六个示例](examples/README.md)，对照同一篇报告和同一本短书的文字版 PDF 与模拟扫描版 PDF，检查 OCR、分段和目录。
+> 把一张纸对折，沿着旧痕轻轻压平。
+>
+> 雨停了，纸船出发。
 
-## 处理自己的文档
+还可以看[扫描 PDF 和文字 PDF 的对照](examples/README.md#pdf)，以及 [Word 中的标题、强调和表格](examples/README.md#word)。想先试读，可以让 Agent 生成其中一本原创样书。
 
-在书籍工作区指定一个新目录。下面以 Word 讲稿为例。
+## 可以交给 Agent 处理的细节
 
-```sh
-python3 scripts/intoepub init ../讲稿.docx --project ../lecture \
-  --title "讲稿" --author "示例作者" --language zh-CN
-python3 scripts/intoepub build --project ../lecture
-python3 scripts/intoepub inspect ../lecture/work/draft.epub
-python3 scripts/intoepub proof --project ../lecture --output ../lecture/work/proof-01
-```
+| 原稿 | 处理重点 |
+| --- | --- |
+| 文字 PDF、混合 PDF | 逐页判断文字层，核对多栏顺序、页眉页脚和跨页续段 |
+| 扫描 PDF、页面图片 | 识别文字，对照原页复核标点、数字、注号和图表 |
+| Word DOCX | 保留标题层级、自然段、粗斜体和简单表格。复杂编号、插图和脚注需要另行处理 |
+| TXT | 检查编码，按文体处理正文、访谈、诗行和台词 |
 
-| 输入 | 处理方式 | 需要复核 |
-| --- | --- | --- |
-| TXT | 检查编码，保留行号，按文体合段 | 对话、访谈、诗行、章节与硬换行 |
-| Word DOCX | 读取标题层级、自然段、直接加粗和斜体、简单表格 | 自动编号、插图、合并单元格和脚注等需另行处理 |
-| 文字 PDF | Poppler 提取文字、坐标和位图 | 多栏顺序、页眉页脚、矢量图和跨页续段 |
-| 扫描 PDF、PNG、JPEG、TIFF | Tesseract 识别，保留坐标和置信度 | 用原页核对文字、标点、注号与图表 |
-| 混合 PDF | 逐页选择文字层或 OCR | 文字层不全或已有 OCR 误识的页面 |
+交付时，Agent 会说明实际校对范围和未验证的项目。若尚未在目标阅读器中验收，会标明草稿或候选状态。原稿、校对记录和中间文件留在独立的书籍工作区。
 
-OCR 默认只开一个任务。按原稿语言安装对应的识别数据。`--profile` 可选散文 `prose`、学术 `academic`、诗歌 `poetry` 或戏剧 `drama`。
+## 其他用法
 
-## 从草稿到成书
+- **经常制作电子书**　可选装 [Skill 或 Plugin](docs/distribution.md)，之后用 `$intoepub` 调用。
+- **自己运行工具**　查看[命令行与输入配置](docs/source-adapters.md)、[排版规范](docs/typography.md)和[图文课件指南](docs/slide-books.md)。
+- **接入 Agent**　从 [AGENTS.md](AGENTS.md) 进入，仓库和安装包共用[制作流程](skills/intoepub/SKILL.md)。
 
-- 在 `config/edits.json` 中记录精确更正、排除理由、段落和标题调整。重建后核对 `reports/review-queue.json` 和 `reports/reading-checks.json`。
-- `proof` 支持按页查看、分层抽查和风险页复查。导出后将决定放入 `config/proof-decisions.json`。仍匹配的“需校订”会阻止生成候选书。
-- 复核完成后运行 `candidate`，用 EPUBCheck 检查候选书。`layout` 可以检查浏览器中的窄屏、字号、主题与跳转。再将候选书导入目标阅读器，检查真实分页、字体、目录和注释回链。
-- 在 `reports/visual-review.json` 中记录实际验收结果和候选书哈希。`release` 通过验收后把对应版本写入书籍项目的 `dist/`。
-
-## 交给 Agent 制作
-
-在仓库根目录运行 `python3 scripts/build_dist.py`，通过测试后会在 `dist/` 生成独立的 Skill 和 Plugin 安装包。Plugin 已包含完整的 [IntoEPUB Skill](skills/intoepub/SKILL.md)，按[安装说明](docs/distribution.md)任选其一即可。
-
-[输入与编辑配置](docs/source-adapters.md) · [语义排版](docs/typography.md) · [图文课件](docs/slide-books.md) · [自定义书籍模型](docs/book-schema.md)
-
-工具、文档和原创示例采用 [MIT 许可](LICENSE)。原书、图像、字体和外部工具各自遵循原有授权。请将个人书稿、校对记录和对照页保留在独立工作区。
+工具、文档和原创示例采用 [MIT 许可](LICENSE)。外部软件、字体和原稿各自遵循原有授权。

@@ -1,7 +1,7 @@
 {
   "name": "intoepub",
   "version": "0.5.0",
-  "description": "Turn the page. Into EPUB. Convert PDFs, scans, Word documents and plain text into reflowable books.",
+  "description": "Turn the page. Into EPUB. 将 PDF、扫描件、Word 和纯文本整理成可重排的 EPUB 电子书。",
   "author": {
     "name": "taifu"
   },
@@ -16,7 +16,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "IntoEPUB",
-    "shortDescription": "Convert and refine readable EPUB books",
+    "shortDescription": "把文档整理成适合阅读的 EPUB 电子书",
     "developerName": "taifu",
     "category": "Productivity",
     "capabilities": [
@@ -24,8 +24,8 @@
       "Write"
     ],
     "defaultPrompt": [
-      "Turn this document into a readable EPUB and show me what still needs review."
+      "请把这份文档做成 EPUB，保留原书名和署名，整理目录和排版，核对后把电子书发给我。"
     ],
-    "longDescription": "Convert text, DOCX, PDFs and scanned pages into reflowable EPUB books with source-linked corrections, raster covers, typography guidance and review-gated releases."
+    "longDescription": "从原稿识别、段落整理到封面和目录制作，按来源选择转换方式，核对文字、图表及注释。直接交付 EPUB，说明实际校对范围和未完成的阅读器检查。"
   }
 }

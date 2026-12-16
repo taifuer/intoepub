@@ -1,6 +1,10 @@
 # 构建与安装 Skill 和 Plugin
 
-在源码根目录安装 [输入适配所需依赖](source-adapters.md)，再运行以下命令。构建包含回归测试，第一次使用时建议先运行 `python3 scripts/intoepub doctor`。
+直接使用仓库制书时，Agent 可以读取 `skills/intoepub/SKILL.md` 并运行 `scripts/intoepub`，无需构建或安装。经常在其他项目中调用时，可以把同一套流程安装为 Skill 或 Plugin。
+
+## 从源码构建
+
+在源码根目录安装[输入适配所需依赖](source-adapters.md)，再运行以下命令。构建包含回归测试，第一次使用时建议先运行 `python3 scripts/intoepub doctor`。
 
 ```bash
 python3 scripts/build_dist.py

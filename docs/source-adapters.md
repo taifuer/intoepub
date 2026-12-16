@@ -1,12 +1,24 @@
 # 输入适配与编辑配置
 
+普通读者可以直接把原稿交给 Agent。本页供 Agent 和需要运行命令的用户查阅。下列操作只在独立工作区生成书籍文件。
+
 ## 环境与命令
 
-Python 3.10+，Pillow（封面、图像）；PDF 用 Poppler 的 `pdftohtml` 与 `pdftoppm`；扫描页用 Tesseract 和相应语言数据。通过各平台的软件管理器安装这些依赖，`doctor` 显示实际可用命令及语言；不假定 Linux 路径，也不自动下载 OCR 模型。
+在源码仓库根目录直接使用 `scripts/intoepub`。已安装 Skill 时，使用其目录下同名脚本。优先复用现有 Python 环境。若缺少 Pillow，可在工具目录之外创建虚拟环境。下面以 POSIX 终端为例，从包含 `requirements.txt` 和 `scripts/` 的目录运行。
 
-EPUBCheck 另行安装完整发行目录及其依赖，查找顺序为：`--epubcheck-jar`、`EPUBCHECK_JAR`、工具根目录 `.tools/epubcheck/epubcheck.jar`、用户缓存 `~/.cache/intoepub/epubcheck/epubcheck.jar`。用户缓存目录遵守 `XDG_CACHE_HOME`。仅复制 JAR 而遗漏同发行包的依赖可能无法运行。
+```sh
+workspace=$(mktemp -d)
+python3 -m venv "$workspace/venv"
+. "$workspace/venv/bin/activate"
+python3 -m pip install -r requirements.txt
+python3 -B scripts/intoepub doctor
+```
 
-下列 `TOOL` 指仓库或已安装 Skill 的 `scripts/intoepub`。所有路径以实际安装位置为准。
+按当前任务检查依赖。TXT 与简单 DOCX 只需 Python 3.10+、Pillow 和合适的封面字体或现成封面。PDF 另需 Poppler 的 `pdftohtml` 和 `pdftoppm`。扫描页还需 Tesseract 和相应语言数据。`doctor` 显示可用命令和语言。示例生成、浏览器验收和插件安装都有各自的用途，普通文档转换无需提前准备这些工具。
+
+生成候选书时，工具依次查找 `--epubcheck-jar`、`EPUBCHECK_JAR`、工具根目录 `.tools/epubcheck/epubcheck.jar` 和用户缓存 `~/.cache/intoepub/epubcheck/epubcheck.jar`。如果没有指定或找到 JAR，会尝试运行系统中的 `epubcheck` 命令。用户缓存目录遵守 `XDG_CACHE_HOME`。使用 JAR 时需保留完整发行目录及其依赖。
+
+在书籍工作区执行下列命令，把 `TOOL` 替换为仓库或已安装 Skill 中 `scripts/intoepub` 的绝对路径。
 
 ```bash
 python3 TOOL doctor
@@ -18,7 +30,7 @@ python3 TOOL audit --project my-book --epub my-book/work/draft.epub
 python3 TOOL inspect my-book/work/draft.epub
 ```
 
-`init` 拒绝覆盖非空目录。TXT 默认接受 UTF-8（含 BOM）和带 BOM 的 UTF-16；GB18030/Big5 等显式指定编码，解码失败不会用替代字符继续。PDF 的 `--mode auto|native|ocr` 选择逐页自动、强制文字或整份 OCR；当前不提供逐页模式覆盖，少量异常页可用区域配置/自定义适配器。图片始终 OCR。PDF 或图片项目可用 `python3 TOOL render-page --project my-book --page 1 --output my-book/work/page-1.png` 查看原页。`--ocr-language chi_sim+eng` 可改为 `eng` 等已安装语言；`--dpi` 范围 72–600，默认 200。`--jobs` 默认 1，Linux 上 OCR 并发还受进程可用 CPU 数限制。
+`init` 需要已核实的标题。无署名时省略 `--author`，生成的封面和书籍元数据都不添加作者。`init` 拒绝覆盖非空目录。TXT 默认接受 UTF-8（含 BOM）和带 BOM 的 UTF-16；GB18030/Big5 等显式指定编码，解码失败不会用替代字符继续。PDF 的 `--mode auto|native|ocr` 选择逐页自动、强制文字或整份 OCR；当前不提供逐页模式覆盖，少量异常页可用区域配置/自定义适配器。图片始终 OCR。PDF 或图片项目可用 `python3 TOOL render-page --project my-book --page 1 --output my-book/work/page-1.png` 查看原页。`--ocr-language chi_sim+eng` 可改为 `eng` 等已安装语言；`--dpi` 范围 72–600，默认 200。`--jobs` 默认 1，Linux 上 OCR 并发还受进程可用 CPU 数限制。
 
 扫描 PDF 已带可用 OCR 层时，可保留其文字和坐标，依据原图做精确更正；无须仅因它是扫描件而重新 OCR。`native` 表示提取路径，不表示文字已经校对。补充扫描件应单独检查是否有可用文字层，不能将可复制的封面字或文件元数据误当成全书纯文本。用户选择抽查时见[复核范围](precision-epub-workflow.md#review-scope)，当前需用书级适配器；通用 CLI 未提供跳过逐页复核的抽样开关。
 
@@ -173,3 +185,22 @@ INTOEPUB_CHROMIUM_EXECUTABLE=/usr/bin/chromium python3 TOOL layout BOOK.epub --o
 `layout` 会临时模拟分页阅读器把 `img` 的最大宽度强制设为栏宽，逐组记录发生放大的图片路径及前后宽度，恢复原样式。`image_width_warnings` 汇总各组 `widthWarnings`，同一张图可能在多个字号下触发。提示供人工复核，不改变通过状态。短公式可用 [`max_width_em`](book-schema.md) 限宽。
 
 Chromium 的连续滚动视图无法复现所有平台的分页、字体替换或导入拆章。目标阅读器中的导入、目录、跨章、注释、选字等仍需单独验收，`layout` 不会修改 `reports/visual-review.json`。
+
+<a id="english"></a>
+## CLI quick start
+
+From the tool directory, use Python 3.10+ with Pillow and a font that covers the title. If needed, install the dependencies from `requirements.txt` in a separate virtual environment. PDFs need Poppler. OCR requires Tesseract and matching language data. For an unsigned document, omit `--author`.
+
+```sh
+python3 -B scripts/intoepub doctor
+demo=$(mktemp -d)
+printf 'Chapter 1\nThe first boat arrived\nbefore sunrise.\n' > "$demo/note.txt"
+python3 -B scripts/intoepub init "$demo/note.txt" --project "$demo/book" \
+  --title "The Crossing" --language en
+python3 -B scripts/intoepub build --project "$demo/book"
+python3 -B scripts/intoepub inspect "$demo/book/work/draft.epub"
+python3 -B scripts/intoepub proof --project "$demo/book" --output "$demo/proof"
+echo "$demo"
+```
+
+Open `book/work/draft.epub` and `proof/index.html` under the printed directory. Record changes in `config/edits.json` and rebuild. Run `candidate` with EPUBCheck after addressing review tasks, then test the exact candidate in your target reader before `release`.

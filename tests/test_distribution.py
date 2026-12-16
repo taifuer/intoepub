@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 import zipfile
 
 from scripts import build_dist
@@ -12,6 +13,45 @@ from scripts.preview_epub import preview
 
 
 class DistributionTests(unittest.TestCase):
+    def test_agent_can_use_checkout_from_a_separate_workspace_without_installing(self):
+        root = build_dist.ROOT
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            source = work / 'Morning notes.txt'
+            source.write_text('Chapter 1\nOne boat crossed\nthe river.\n\nThen another.\nChapter 2\nDusk.', encoding='utf-8')
+            original = source.read_bytes()
+            project = work / 'Reading copy'
+
+            def run(*args):
+                proc = subprocess.run([sys.executable, '-B', str(root/'scripts/intoepub'), *map(str, args)],
+                                      cwd=work, text=True, capture_output=True)
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                return json.loads(proc.stdout)
+
+            self.assertTrue(run('doctor')['python_supported'])
+            run('init', source, '--project', project, '--title', 'Morning notes', '--language', 'en')
+            built = run('build', '--project', project)
+            self.assertEqual(built['status'], 'draft')
+            self.assertEqual(built['content_audit'], 'pass')
+            epub = Path(built['artifact'])
+            self.assertTrue(epub.is_relative_to(project))
+            self.assertEqual(run('inspect', epub)['toc_entries'], 2)
+            plan = run('proof', '--project', project, '--output', work/'review')
+            self.assertFalse(plan['review_completed'])
+            self.assertEqual(source.read_bytes(), original)
+            model = json.loads((project/'work/book.json').read_text(encoding='utf-8'))
+            self.assertEqual(model['metadata']['creators'], [])
+            self.assertEqual(model['cover']['alt'], 'Morning notes')
+            with zipfile.ZipFile(epub) as archive:
+                opf = ET.fromstring(archive.read('EPUB/package.opf'))
+                self.assertEqual(opf.findtext('.//{*}title'), 'Morning notes')
+                self.assertIsNone(opf.find('.//{*}creator'))
+                self.assertIsNone(ET.fromstring(archive.read('EPUB/toc.ncx')).find('.//{*}docAuthor'))
+                body = ET.fromstring(archive.read('EPUB/text/chapter-001.xhtml'))
+                self.assertEqual([''.join(p.itertext()) for p in body.findall('.//{*}p')],
+                                 ['One boat crossed the river.', 'Then another.'])
+            self.assertFalse(list((project/'dist').glob('*.epub')))
+
     def test_deterministic_self_contained_packages_work_outside_repository(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -30,7 +70,8 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(manifest['version'], (build_dist.ROOT/'VERSION').read_text().strip())
             self.assertEqual(manifest['repository'], 'https://github.com/taifuer/intoepub')
             self.assertTrue((plugin/manifest['skills']/'intoepub/SKILL.md').is_file())
-            env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+            env = os.environ.copy()
+            env.pop('PYTHONDONTWRITEBYTECODE', None)
             source = root/'sample.txt'; source.write_text('Chapter 1\nA portable source.\n', encoding='utf-8')
             for kind, installation, entry in [('skill', skill, skill), ('plugin', plugin, plugin/'skills/intoepub')]:
                 with self.subTest(package=kind):

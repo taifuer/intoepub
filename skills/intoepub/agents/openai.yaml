@@ -1,4 +1,4 @@
 interface:
   display_name: "IntoEPUB"
-  short_description: "Refine PDFs, scans, DOCX and text into readable EPUB books"
-  default_prompt: "Use $intoepub to turn this source into a readable EPUB with traceable corrections and validation."
+  short_description: "把文档和扫描件整理成可重排的 EPUB，核对原文、目录和排版"
+  default_prompt: "请用 $intoepub 将这份文档制成 EPUB，保留原书名和署名，整理排版并校对，直接交付电子书和简短的检查说明。"

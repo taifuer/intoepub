@@ -938,8 +938,11 @@ def audit_book(
             "$.metadata.language",
             f"language must be a simple BCP 47 tag: {language!r}",
         )
-    if not normalize_creators(metadata):
-        audit.error("missing-creator", "$.metadata", "at least one publication creator is required")
+    if metadata.get("creators") == []:
+        if any(metadata.get(key) for key in ("creator", "authors", "author")):
+            audit.error("conflicting-creator", "$.metadata", "unsigned metadata also contains a byline")
+    elif not normalize_creators(metadata):
+        audit.error("missing-creator", "$.metadata", "supply a creator or use creators: [] for an unsigned source")
 
     stats["cover_images"] = audit_cover(book, book_path, assets_dir, audit)
 
