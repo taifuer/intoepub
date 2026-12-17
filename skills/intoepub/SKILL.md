@@ -32,7 +32,7 @@ description: 将 TXT、Word DOCX、文字 PDF、扫描 PDF 和页面图片制成
 
 1. 新项目运行 `init INPUT --project PROJECT --title TITLE --language LANG`，按需加入署名、封面、目标阅读器和输入参数。运行 `build --project PROJECT`，检查 `work/draft.epub`、`work/transcript.json` 与 `reports/` 下的 `content-audit.json`、`review-queue.json` 和 `reading-checks.json`。生成草稿成功后仍需检查待办和错误。
 2. 用 [proof](../../docs/source-adapters.md#proof) 运行 `proof --project PROJECT --output PROJECT/work/proof-01`。直接对照原图、TXT 行或 DOCX 块，核对目录与章首、章末、跨页续段、标点、注号、表格及图片。长稿按页分批，输出目录每轮换新。用户选抽查时遵循[复核范围](../../docs/precision-epub-workflow.md#review-scope)，用 `--sample N --seed SEED` 区分随机样本与重点复查。抽查不关闭未核对的页面任务，按抽查范围正式交付需另用书级适配器。
-3. 在 `config/edits.json` 记录精确更正、排除理由和证据。按[段落控制](../../docs/source-adapters.md#paragraphs)分开访谈与正文，核实跨页合段。按[排版规范](../../docs/typography.md)处理引用、诗行、脚注回链、图表与替代文本。核实疑点后保留原文有意的重复，不根据置信度直接关闭任务。
+3. 在 `config/edits.json` 记录精确更正、排除理由和证据。按[段落控制](../../docs/source-adapters.md#paragraphs)核实跨页合段。独立访谈逐段标记为 `interview`，整块缩进，首行与续行对齐。检查作者叙述是否恢复正文样式。按[排版规范](../../docs/typography.md)处理引用、诗行、脚注回链、图表与替代文本。核实疑点后保留原文有意的重复，不根据置信度直接关闭任务。
 4. 每次修改后重建，检查失效指纹和 `config/proof-decisions.json` 中仍匹配的 `needs-edit`。发现问题要追查同类位置并验证修复。解决复核队列后运行 `candidate --project PROJECT`。使用可用的 EPUBCheck 命令，或通过 `EPUBCHECK_JAR`、`--epubcheck-jar JAR` 指定完整发行包中的 JAR。
 
 ## 特殊来源

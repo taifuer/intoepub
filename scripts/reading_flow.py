@@ -15,7 +15,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 ul, ol { padding-left: 1.6em; }
 li p, td p, th p, aside p, caption, figcaption { text-indent: 0; }
 table { max-width: 100%; } th, td { overflow-wrap: anywhere; }
-blockquote, p.quotation, p.interview {
+blockquote, p.quotation {
   border-left: .1em solid currentColor; padding-left: .75em;
   margin: .8em .25em; font-size: .95em;
 }
@@ -30,11 +30,13 @@ p.stage { font-size: .92em; margin: .5em 1em; }
 """
 
 
-def stylesheet(cfg):
+def body_indent(cfg):
     chinese = cfg['language'].lower().startswith('zh')
-    indent = '2em' if chinese and cfg['profile'] in ('prose', 'academic') else '0'
-    style = f'p {{ text-indent: {indent}; }}\n' + CSS
-    style += 'p.interview { text-indent: ' + ('2em' if chinese else '0') + '; }\n'
+    return '2em' if chinese and cfg['profile'] in ('prose', 'academic') else '0'
+
+
+def stylesheet(cfg):
+    style = f'p {{ text-indent: {body_indent(cfg)}; }}\n' + CSS
     if cfg['profile'] == 'poetry':
         style += 'p { white-space: pre-wrap; text-align: left; }\n'
     return style + cfg.get('css', '')

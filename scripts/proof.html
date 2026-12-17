@@ -26,8 +26,10 @@ h2{position:sticky;top:0;z-index:2;margin:0;background:#f7faf7;padding:.65rem 1r
 .line{white-space:pre-wrap;font:1.05rem/1.7 monospace}.line small{display:block}
 .removed{text-decoration:line-through;color:var(--muted)}.line.flag{border-left:3px solid #bd730b}
 article p{margin:.25em 0;font:1.16rem/1.85 serif;white-space:pre-wrap}
-article.interview,article.quotation{margin:.5rem 0;border-left:3px solid #627972;padding-left:1em}
-article.interview p{text-indent:2em;font-size:1.08rem}article.stage p{font-size:1rem}
+article.p p,article.body p{text-indent:BODY_INDENT}
+article.quotation{margin:.5rem 0;border-left:3px solid #627972;padding-left:1em}
+article.interview{margin-left:calc(.75rem + .5em);border-left:.09em solid currentColor;border-radius:0;padding-left:1em;font-size:1.1rem}
+article.interview p{font-size:inherit;text-indent:0}article.stage p{font-size:1rem}
 article.bibliography p{padding-left:1.6em;text-indent:-1.6em}article.attribution p{text-align:right}
 article.verse p{margin:0}article.stanza{margin-top:1.2em}
 article.title p{font-weight:bold;font-size:1.35rem}.line:hover,article:hover{background:#edf5ee}

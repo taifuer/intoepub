@@ -46,9 +46,7 @@ async function measure({scale, theme}) {
     const role = ['interview','verse','speech','stage','bibliography'].find(name=>el.classList.contains(name));
     const em = parseFloat(css.textIndent)/parseFloat(css.fontSize);
     if (!(role in indents)) indents[role]=Number(em.toFixed(3));
-    const chinese = /^zh/i.test(root.getAttribute('lang')||root.getAttribute('xml:lang')||'');
-    if((role==='interview' && chinese && em < 0.1) || (role==='bibliography' && em>=0)
-      || (['verse','speech','stage'].includes(role) && Math.abs(em) > .05)) {
+    if(role==='bibliography' ? em>=0 : Math.abs(em) > .05) {
       errors.push('Unexpected '+role+' indent '+em.toFixed(2)+'em');
     }
   }

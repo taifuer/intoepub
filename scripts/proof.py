@@ -11,9 +11,11 @@ import zipfile
 
 if __package__:
     from .reading_checks import reading_documents, inspect_epub, is_text_block
+    from .reading_flow import body_indent
     from .source_adapters import digest, page_image, save
 else:
     from reading_checks import reading_documents, inspect_epub, is_text_block
+    from reading_flow import body_indent
     from source_adapters import digest, page_image, save
 
 
@@ -262,6 +264,7 @@ def proof(project, output, sample=None, seed=0, pages=None, exclude_from=()):
     save(output / 'plan.json', plan)
     payload = json.dumps({'title': cfg['title'], 'plan': plan, 'views': views, 'blocks': chosen}, ensure_ascii=False)
     template = Path(__file__).with_name('proof.html').read_text(encoding='utf-8')
+    template = template.replace('BODY_INDENT', body_indent(cfg))
     (output / 'index.html').write_text(template.replace('PROOF_DATA', payload.replace('<', r'\u003c')), encoding='utf-8')
     return {'status': 'prepared', 'index': str(output / 'index.html'), 'plan': str(output / 'plan.json'),
             'selected': len(selected), 'random': len(drawn), 'findings': len(plan['findings']),

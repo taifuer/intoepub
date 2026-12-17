@@ -2,11 +2,14 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
+import zipfile
 
 from scripts import cli as tool
 from scripts.layout import check_layout
@@ -37,6 +40,45 @@ class ProofTests(unittest.TestCase):
         result = proof(self.project, self.root/name, **kwargs)
         self.assertFalse(result['review_completed'])
         return tool.load(Path(result['plan']))
+
+    def test_interview_preserves_paragraphs_and_restores_body_indent(self):
+        self.initialize('第一章\n我问他。\n“天刚亮就有人了。”\n“雾大时也能听见脚步声。”\n他说完，递来缆绳。')
+        self.edits['roles'] = {'l000003': 'interview', 'l000004': 'interview', 'l000005': 'body'}
+        config = self.project/'config/project.json'
+        cfg = tool.load(config)
+        for lang, indent in [('zh-CN', '2em'), ('en', '0')]:
+            with self.subTest(lang=lang):
+                tool.save(config, {**cfg, 'language': lang})
+                with zipfile.ZipFile(self.build()) as archive:
+                    css = archive.read('EPUB/styles/book.css').decode()
+                self.assertRegex(css, r'p\.interview\s*\{[^}]*text-indent:\s*0;')
+                self.assertEqual(css.count('p.interview'), 1)
+                self.review(lang)
+                page = (self.root/lang/'index.html').read_text(encoding='utf-8')
+                self.assertIn('article.body p{text-indent:' + indent + '}', page)
+                self.assertRegex(page, r'article\.interview p\{[^}]*text-indent:0[;}]')
+                data = json.loads(page.split('id="data" type="application/json">')[1].split('</script>')[0])
+                paragraphs = [b for b in data['blocks'].values() if b['tag'] == 'p']
+                self.assertEqual([b['role'] for b in paragraphs], ['p', 'interview', 'interview', 'body'])
+                self.assertEqual([b['ids'] for b in paragraphs], [[f'l{i:06}'] for i in range(2, 6)])
+
+    @unittest.skipUnless(shutil.which('node') and os.environ.get('INTOEPUB_CHROMIUM_EXECUTABLE'),
+                         'Optional browser regression requires a configured Chromium')
+    def test_layout_checks_each_interview_paragraph(self):
+        if subprocess.run(['node', '-e', "require.resolve('playwright')"], capture_output=True).returncode:
+            self.skipTest('Playwright not installed')
+        self.initialize('第一章\n岸边。\n“天亮了。”\n“雾很大。”\n船靠岸了。')
+        self.edits['roles'] = {'l000003': 'interview', 'l000004': 'interview'}
+        good = check_layout(self.build(), self.root/'good')
+        self.assertEqual(good['status'], 'pass')
+        for case in tool.load(good['report'])['cases']:
+            self.assertEqual(case['indents']['interview'], 0)
+        config = self.project/'config/project.json'
+        tool.save(config, {**tool.load(config), 'css': 'p.interview + p.interview {text-indent:2em}'})
+        bad = check_layout(self.build(), self.root/'bad')
+        self.assertEqual(bad['status'], 'fail')
+        for case in tool.load(bad['report'])['cases']:
+            self.assertIn('Unexpected interview indent 2.00em', case['errors'])
 
     def test_plan_reproducible_stratified_with_separate_targeted_pages(self):
         population = set(range(1, 21))
@@ -217,8 +259,6 @@ class ProofTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is optional')
     def test_layout_browser_override_is_explicit(self):
-        import os
-        import subprocess
         runner = Path(tool.__file__).with_name('layout.cjs')
         module = self.root / 'node_modules' / 'playwright'
         module.mkdir(parents=True)
@@ -242,7 +282,6 @@ class ProofTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js is optional')
     def test_browser_runner_syntax(self):
-        import subprocess
         subprocess.run(['node', '--check', str(Path(tool.__file__).with_name('layout.cjs'))], check=True)
 
 

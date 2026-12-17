@@ -89,6 +89,15 @@ blockquote {
   margin: 1em 1.5em;
 }
 
+/* Keep the rule continuous across adjacent interview paragraphs. */
+p.interview {
+  margin: 0 0 0 .5em;
+  border-left: .09em solid currentColor;
+  padding: .25em 0 .25em 1em;
+  font-size: .95em;
+  text-indent: 0;
+}
+
 figure {
   margin: 1.25em auto;
   break-inside: avoid;
